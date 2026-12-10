@@ -6,7 +6,7 @@ name: Sample Ontario Residential Music Camp
 display_name: Sample Ontario Residential Music Camp at Main Campus
 country: CA
 country_name: Canada
-region: ON
+region: 'ON'
 region_name: Ontario
 city: Kingston
 venue_name: Main Campus

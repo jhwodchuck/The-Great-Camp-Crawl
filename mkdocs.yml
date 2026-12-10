@@ -17,9 +17,11 @@ theme:
   - content.code.copy
 extra_css:
 - stylesheets/guide.css
-exclude_docs: |
-  **/README.md
+exclude_docs: '**/README.md
+
   **/sample-*.md
+
+  '
 hooks:
 - scripts/mkdocs_dossiers.py
 nav:

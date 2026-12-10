@@ -1,5 +1,7 @@
 ---
 record_id: cand-us-nj-hoboken-stevens-precollege-summer-residential-program
+camp_id: pre-college-summer-residential-program
+venue_id: us-nj-hoboken-stevens-institute-of-technology
 name: Pre-College Summer Residential Program
 display_name: Pre-College Summer Residential Program at Stevens Institute of Technology
 country: US

@@ -1,7 +1,24 @@
 """Add directory navigation to published dossier pages."""
+import os
 from pathlib import PurePosixPath
 import re
 from urllib.parse import urlsplit
+
+
+def _win_long_path(path_str: str) -> str:
+    if os.name == "nt" and path_str and not path_str.startswith("\\\\?\\"):
+        resolved = os.path.abspath(path_str)
+        if resolved.startswith("\\\\"):
+            resolved = "UNC\\" + resolved[2:]
+        return "\\\\?\\" + resolved
+    return path_str
+
+
+def on_config(config):
+    if os.name == "nt":
+        config.docs_dir = _win_long_path(config.docs_dir)
+        config.site_dir = _win_long_path(config.site_dir)
+    return config
 
 
 def metadata_summary(info):

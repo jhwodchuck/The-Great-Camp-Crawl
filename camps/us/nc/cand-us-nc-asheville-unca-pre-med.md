@@ -1,5 +1,7 @@
 ---
 record_id: cand-us-nc-asheville-unca-pre-med
+camp_id: pre-med-pre-college-summer-program
+venue_id: us-nc-asheville-unc-asheville-pre-college-programs
 name: Pre-Med Pre-College Summer Program
 display_name: Pre-Med Pre-College Summer Program at UNC Asheville
 country: US

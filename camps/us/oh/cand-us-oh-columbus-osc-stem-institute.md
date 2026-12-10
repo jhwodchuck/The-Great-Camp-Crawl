@@ -1,5 +1,7 @@
 ---
 record_id: cand-us-oh-columbus-osc-stem-institute
+camp_id: stem-institute-si
+venue_id: us-oh-columbus-ohio-supercomputer-center
 name: STEM Institute (SI)
 display_name: STEM Institute at Ohio Supercomputer Center
 country: US

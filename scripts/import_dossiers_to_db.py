@@ -33,6 +33,17 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 CAMPS_DIR = REPO_ROOT / "camps"
 CANDIDATES_FILE = REPO_ROOT / "data" / "staging" / "discovered-candidates.jsonl"
 
+
+def _win_long_path(path: Path) -> Path:
+    """Prefix resolved path with \\\\?\\ on Windows to bypass 260-char MAX_PATH."""
+    if os.name == "nt" and not str(path).startswith("\\\\?\\"):
+        resolved = str(path.resolve())
+        if resolved.startswith("\\\\"):
+            resolved = "UNC\\" + resolved[2:]
+        return Path("\\\\?\\" + resolved)
+    return path
+
+
 # Regex to split YAML frontmatter from markdown body
 _FM_RE = re.compile(r"^---\s*\n(.*?)\n---\s*\n(.*)", re.DOTALL)
 
@@ -52,7 +63,7 @@ COUNTRY_ALIASES = {
 
 def parse_dossier(path: Path) -> dict | None:
     """Parse a camp dossier .md file and return a dict for the Camp model."""
-    text = path.read_text(encoding="utf-8")
+    text = _win_long_path(path).read_text(encoding="utf-8")
     m = _FM_RE.match(text)
     if not m:
         return None
@@ -87,7 +98,7 @@ def parse_dossier(path: Path) -> dict | None:
         "name": name,
         "display_name": fm.get("display_name"),
         "country": fm.get("country"),
-        "region": fm.get("region"),
+        "region": "ON" if fm.get("region") is True else fm.get("region"),
         "city": fm.get("city"),
         "venue_name": fm.get("venue_name"),
         "program_family": json.dumps(program_family) if isinstance(program_family, list) else None,
@@ -267,7 +278,7 @@ def import_dossiers(db_url: str) -> dict:
     seen_record_ids: set[str] = set()
 
     # Phase 1: Import from camps/**/*.md
-    dossier_files = sorted(CAMPS_DIR.rglob("*.md"))
+    dossier_files = sorted(_win_long_path(CAMPS_DIR).rglob("*.md"))
     print(f"Found {len(dossier_files)} dossier files in {CAMPS_DIR}")
 
     for path in dossier_files:
@@ -383,7 +394,11 @@ def main():
     parser = argparse.ArgumentParser(description="Import camp dossiers into the research-ui database")
     parser.add_argument(
         "--db-url",
-        default=os.environ.get("DATABASE_URL", f"sqlite:///{BACKEND_DIR / 'research.db'}"),
+        default=(
+            os.environ.get("RESEARCH_UI_DATABASE_URL")
+            or os.environ.get("DATABASE_URL")
+            or f"sqlite:///{BACKEND_DIR / 'research.db'}"
+        ),
         help="SQLAlchemy database URL (default: local SQLite)",
     )
     args = parser.parse_args()

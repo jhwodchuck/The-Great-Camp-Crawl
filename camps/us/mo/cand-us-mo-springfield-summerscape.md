@@ -1,9 +1,12 @@
 ---
 record_id: cand-us-mo-springfield-summerscape
+camp_id: summerscape
+venue_id: us-mo-springfield-drury-university-campus
 name: Summerscape
 country: US
 region: MO
 city: Springfield
+venue_name: Drury University Campus
 website_url: https://www.drury.edu/gifted-education/summerscape-drury-leadership-academy/
 source: discovery_pipeline
 draft_status: candidate_pending

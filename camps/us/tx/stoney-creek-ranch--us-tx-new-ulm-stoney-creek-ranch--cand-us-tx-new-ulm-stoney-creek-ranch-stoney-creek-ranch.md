@@ -76,3 +76,9 @@ tags:
 - summer-urban-initiative
 draft_status: draft
 ---
+
+# Stoney Creek Ranch
+
+Stoney Creek Ranch is a 5-day residential faith-based camp operated by Stoney Creek Foundation in New Ulm, TX.
+
+Source: https://stoneycreekranch.org

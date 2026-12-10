@@ -49,6 +49,26 @@ REGION_NAMES: dict[str, dict[str, str]] = {
 # Helpers
 # ---------------------------------------------------------------------------
 
+def _win_long_path(path: Path) -> Path:
+    """Prefix resolved path with \\\\?\\ on Windows to bypass 260-char MAX_PATH."""
+    if os.name == "nt" and not str(path).startswith("\\\\?\\"):
+        resolved = str(path.resolve())
+        if resolved.startswith("\\\\"):
+            resolved = "UNC\\" + resolved[2:]
+        return Path("\\\\?\\" + resolved)
+    return path
+
+
+def _display_rel(path: Path) -> Path:
+    """Return path relative to REPO_ROOT even if Windows long-path prefixed."""
+    raw = str(path)
+    if raw.startswith("\\\\?\\UNC\\"):
+        raw = "\\\\" + raw[8:]
+    elif raw.startswith("\\\\?\\"):
+        raw = raw[4:]
+    return Path(raw).relative_to(REPO_ROOT)
+
+
 def _normalize_db_url(db_url: str) -> str:
     if db_url.startswith("postgresql+psycopg://"):
         return db_url
@@ -94,8 +114,8 @@ def _default_currency(country: str) -> str:
 def scan_existing_files() -> dict[str, Path]:
     """Return a map of record_id → file path for every .md in camps/."""
     index: dict[str, Path] = {}
-    for path in CAMPS_DIR.rglob("*.md"):
-        text = path.read_text(encoding="utf-8")
+    for path in _win_long_path(CAMPS_DIR).rglob("*.md"):
+        text = _win_long_path(path).read_text(encoding="utf-8")
         m = _FM_RE.match(text)
         if not m:
             continue
@@ -365,12 +385,22 @@ def build_new_body(camp: Camp, fm: dict[str, Any]) -> str:
 # Main export
 # ---------------------------------------------------------------------------
 
-def export_dossiers(db_url: str, country_filter: str | None, region_filter: str | None, dry_run: bool) -> dict[str, int]:
+def export_dossiers(
+    db_url: str,
+    country_filter: str | None,
+    region_filter: str | None,
+    dry_run: bool,
+    curated_only: bool = False,
+) -> dict[str, int]:
     engine = create_engine(_normalize_db_url(db_url))
     Session = sessionmaker(bind=engine)
     db = Session()
 
     query = db.query(Camp)
+    if curated_only:
+        query = query.filter(Camp.is_excluded.is_not(True)).filter(
+            Camp.draft_status.in_(("draft", "candidate"))
+        )
     if country_filter:
         query = query.filter(Camp.country == country_filter.upper())
     if region_filter:
@@ -398,14 +428,14 @@ def export_dossiers(db_url: str, country_filter: str | None, region_filter: str 
             body = build_new_body(camp, fm)
             content = build_frontmatter_document(fm, body)
             if not dry_run:
-                out_path.parent.mkdir(parents=True, exist_ok=True)
-                out_path.write_text(content, encoding="utf-8")
-            print(f"  CREATE {out_path.relative_to(REPO_ROOT)}")
+                _win_long_path(out_path.parent).mkdir(parents=True, exist_ok=True)
+                _win_long_path(out_path).write_text(content, encoding="utf-8")
+            print(f"  CREATE {_display_rel(out_path)}")
             counts["created"] += 1
 
         else:
             # Merge into existing file
-            text = existing_path.read_text(encoding="utf-8")
+            text = _win_long_path(existing_path).read_text(encoding="utf-8")
             m = _FM_RE.match(text)
             if not m:
                 counts["skipped"] += 1
@@ -426,8 +456,8 @@ def export_dossiers(db_url: str, country_filter: str | None, region_filter: str 
 
             content = build_frontmatter_document(merged_fm, body)
             if not dry_run:
-                existing_path.write_text(content, encoding="utf-8")
-            print(f"  UPDATE {existing_path.relative_to(REPO_ROOT)} ({changes} field(s))")
+                _win_long_path(existing_path).write_text(content, encoding="utf-8")
+            print(f"  UPDATE {_display_rel(existing_path)} ({changes} field(s))")
             counts["updated"] += 1
 
     db.close()
@@ -436,16 +466,25 @@ def export_dossiers(db_url: str, country_filter: str | None, region_filter: str 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Export DB camp records to Markdown dossier files")
-    parser.add_argument("--db-url", default=os.environ.get("RESEARCH_UI_DATABASE_URL") or os.environ.get("DATABASE_URL", f"sqlite:///{BACKEND_DIR / 'research.db'}"), help="Database URL")
+    parser.add_argument(
+        "--db-url",
+        default=(
+            os.environ.get("RESEARCH_UI_DATABASE_URL")
+            or os.environ.get("DATABASE_URL")
+            or f"sqlite:///{BACKEND_DIR / 'research.db'}"
+        ),
+        help="Database URL",
+    )
     parser.add_argument("--country", help="Filter by country code, e.g. US")
     parser.add_argument("--region", help="Filter by region code, e.g. TX")
+    parser.add_argument("--curated-only", action="store_true", help="Export only non-excluded draft/candidate records matching public catalog visibility")
     parser.add_argument("--dry-run", action="store_true", help="Preview changes without writing files")
     args = parser.parse_args()
 
     if args.dry_run:
         print("[DRY RUN] No files will be written.")
 
-    counts = export_dossiers(args.db_url, args.country, args.region, args.dry_run)
+    counts = export_dossiers(args.db_url, args.country, args.region, args.dry_run, curated_only=args.curated_only)
     action = "Would create/update" if args.dry_run else "Done."
     print(f"\n{action} Created: {counts['created']}, Updated: {counts['updated']}, Unchanged: {counts['unchanged']}, Skipped: {counts['skipped']}")
     return 0

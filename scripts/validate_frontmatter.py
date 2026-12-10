@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -31,6 +32,11 @@ def extract_frontmatter(text: str):
 
 def main() -> int:
     root = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("camps")
+    if os.name == "nt" and not str(root).startswith("\\\\?\\"):
+        resolved = str(root.resolve())
+        if resolved.startswith("\\\\"):
+            resolved = "UNC\\" + resolved[2:]
+        root = Path("\\\\?\\" + resolved)
     failures = 0
 
     for path in iter_markdown_files(root):
