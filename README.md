@@ -31,19 +31,29 @@ Current priorities:
 ## Repository layout
 
 ```text
-assets/                  Branding and UI assets
-camps/                   Final Markdown dossiers, one per venue
-data/raw/                Raw evidence captures, notes, and discovery-run artifacts
-data/staging/            Candidate and workflow queue files
-data/normalized/         Structured exported records
-reports/                 Coverage, validation, and enrichment summaries
-prompts/system/          Grounding, schema, naming, quality, dedupe rules
-prompts/discovery/       Discovery-agent prompts
+apps/                    Web applications (Research UI collaborative platform)
+assets/                  Branding, vector logo, and UI assets
+camps/                   Canonical Markdown dossiers, one per physical venue
+data/                    Pipeline datasets (raw/, staging/, normalized/, recovery/)
+docs/                    MkDocs Material documentation site content
+prompts/                 AI prompt engineering system (system/, discovery/, enrichment/, validation/)
+reports/                 Coverage, validation, and QA summaries
+scripts/                 Automation CLI tools (42 scripts) and shared libraries (lib/)
 templates/               Camp dossier and index templates
-docs/                    MkDocs site content
-scripts/                 Validation and build helpers
-mkdocs.yml               Docs configuration
+tests/                   Automated pytest suites and test fixtures
+mkdocs.yml               MkDocs site configuration
 ```
+
+See the dedicated guides in each directory:
+- [Applications (`apps/`)](apps/README.md)
+- [Camp Dossiers (`camps/`)](camps/README.md)
+- [Data Pipeline (`data/`)](data/README.md)
+- [Documentation Site (`docs/`)](docs/README.md)
+- [AI Prompts (`prompts/`)](prompts/README.md)
+- [Reports & QA (`reports/`)](reports/README.md)
+- [Automation Scripts (`scripts/`)](scripts/README.md)
+- [Templates (`templates/`)](templates/README.md)
+- [Testing Suite (`tests/`)](tests/README.md)
 
 ## Canonical record policy
 
@@ -173,12 +183,28 @@ pip install mkdocs-material pyyaml
 mkdocs serve
 ```
 
+## Research UI Collaborative Web Application
+
+The repository includes a full-stack web application for child-and-parent camp research in [`apps/research-ui/`](apps/research-ui/README.md):
+
+- **Interactive Camp Explorer**: Search and filter 350+ camps by state, age, duration, cost, and program family.
+- **Side-by-Side Comparison**: Compare candidate camps across dates, pricing, housing, and prerequisites.
+- **Research Missions**: Parents can assign focused exploration tasks to children (e.g., "Find 3 robotics camps in Texas").
+- **Parent Review Queue**: Review, comment on, and approve kids' submissions before promoting to canonical dossiers.
+- **Summer Planning Itineraries**: Build personal summer calendars with tentative and confirmed camp sessions (`/plans`).
+- **Tech Stack**: Next.js 16 (React 19 + Tailwind CSS) frontend + FastAPI (SQLAlchemy 2.0) backend + PostgreSQL (Neon) or local SQLite.
+
+See the [Research UI Setup and Operations Guide](apps/research-ui/README.md) for local execution and Vercel deployment.
+
 ## Important reference files
 
-- `prompts/system/GROUNDING_RULES.md`
-- `prompts/system/OUTPUT_SCHEMA.md`
-- `prompts/system/NAMING_CONVENTIONS.md`
-- `templates/camp.md`
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) – Contribution guidelines and dossier submission standards
+- [`prompts/system/GROUNDING_RULES.md`](prompts/system/GROUNDING_RULES.md) – Evidence and anti-hallucination policies
+- [`prompts/system/OUTPUT_SCHEMA.md`](prompts/system/OUTPUT_SCHEMA.md) – Dossier and JSON schemas
+- [`prompts/system/NAMING_CONVENTIONS.md`](prompts/system/NAMING_CONVENTIONS.md) – Slugging and file naming rules
+- [`templates/camp.md`](templates/camp.md) – Canonical dossier template
+- [`scripts/README.md`](scripts/README.md) – 42-script CLI automation catalog
+- [`docs/coverage/united-states.md`](docs/coverage/united-states.md) – US regional coverage breakdown
 
 ## Naming convention
 
